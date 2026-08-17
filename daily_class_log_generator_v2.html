@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Class Log Generator - Innovative Vision School</title>
+    <!-- Include html2canvas for capturing DOM element as image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .form-section {
+            flex: 1 1 450px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .preview-section {
+            flex: 1 1 700px;
+            background: #525659;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-top: 0;
+            color: #1a365d;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            font-size: 1.2rem;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #4a5568;
+        }
+        input, select {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        input:focus {
+            border-color: #3182ce;
+            outline: none;
+        }
+        table.form-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        table.form-table th, table.form-table td {
+            border: 1px solid #cbd5e0;
+            padding: 4px;
+        }
+        table.form-table th {
+            background-color: #edf2f7;
+        }
+        table.form-table input {
+            padding: 4px;
+            font-size: 0.8rem;
+        }
+        .btn {
+            background-color: #2b6cb0;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 15px;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background-color: #2c5282;
+        }
+        .btn-download {
+            background-color: #38a169;
+            margin-bottom: 15px;
+            width: auto;
+            padding: 10px 30px;
+        }
+        .btn-download:hover {
+            background-color: #2f855a;
+        }
+
+        /* EXACT TEMPLATE PRINT CARD STYLES */
+        #logCard {
+            width: 1000px;
+            background: white;
+            padding: 30px 40px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+            color: #000;
+            font-family: Arial, sans-serif;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        /* Clean logo wrapper without extra CSS borders */
+        .logo-box {
+            display: flex;
+            align-items: center;
+            border: none;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+        }
+
+        .logo-box img {
+            height: 65px;
+            width: auto;
+            display: block;
+            border: none;
+            outline: none;
+        }
+
+        .main-title {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-align: center;
+            flex-grow: 1;
+            margin-right: 180px;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 12px;
+            padding: 0 5px;
+        }
+
+        .meta-item {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Table Styling matching image exactly */
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid #000;
+            margin-bottom: 20px;
+        }
+
+        .log-table th, .log-table td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .log-table th {
+            font-weight: bold;
+            font-size: 13.5px;
+            background-color: #fff;
+            text-transform: uppercase;
+        }
+
+        .log-table td.left-align {
+            text-align: left;
+        }
+
+        .summary-section {
+            font-weight: bold;
+            font-size: 15px;
+            line-height: 1.8;
+            margin-top: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .summary-label {
+            width: 180px;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-val {
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Form Controls -->
+    <div class="form-section">
+        <h2>Daily Log Details Entry</h2>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Grade/Class</label>
+                <input type="text" id="inpGrade" value="IV B" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+                <label>Date</label>
+                <input type="text" id="inpDate" value="11/8/26" oninput="updatePreview()">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Day</label>
+                <input type="text" id="inpDay" value="Tuesday" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+                <label>Class Teacher Name</label>
+                <input type="text" id="inpTeacher" value="Ms. Nandini" oninput="updatePreview()">
+            </div>
+        </div>
+
+        <h2>Lessons (Periods 1 - 8)</h2>
+        <table class="form-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">#</th>
+                    <th style="width: 18%;">Subject</th>
+                    <th style="width: 25%;">Details of Session</th>
+                    <th style="width: 20%;">Resource Used</th>
+                    <th style="width: 20%;">H.W</th>
+                    <th style="width: 12%;">Teacher</th>
+                </tr>
+            </thead>
+            <tbody id="tableInputs">
+                <!-- Javascript will populate 8 rows -->
+            </tbody>
+        </table>
+
+        <h2>Attendance & Summary</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Total Strength</label>
+                <input type="number" id="inpTotal" value="28" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+                <label>Total Present</label>
+                <input type="number" id="inpPresent" value="23" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+                <label>Total Absent</label>
+                <input type="number" id="inpAbsent" value="5" oninput="updatePreview()">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Major Concern</label>
+            <input type="text" id="inpConcern" value="NO" oninput="updatePreview()">
+        </div>
+    </div>
+
+    <!-- Live Image Preview & Download -->
+    <div class="preview-section">
+        <button class="btn btn-download" onclick="downloadAsJPG()">📥 Download as JPG Image</button>
+        
+        <!-- Target Printable Card -->
+        <div id="logCard">
+            <!-- Header -->
+            <div class="card-header">
+                <div class="logo-box">
+                    <!-- Clean image element without extra CSS borders -->
+                    <img id="schoolLogoImg" src="ivs-logo.png" alt="School Logo" />
+                </div>
+                <div class="main-title">INNOVATIVE VISION SCHOOL</div>
+            </div>
+
+            <!-- Meta Details -->
+            <div class="meta-info">
+                <div class="meta-item"><span>GRADE-</span> <span id="outGrade">IV B</span></div>
+                <div class="meta-item"><span>DATE-</span> <span id="outDate">11/8/26</span></div>
+                <div class="meta-item"><span>DAY-</span> <span id="outDay">Tuesday</span></div>
+                <div class="meta-item"><span>CLASS TEACHER NAME-</span> <span id="outTeacher">Ms. Nandini</span></div>
+            </div>
+
+            <!-- Main Table -->
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th style="width: 7%;">LESSON</th>
+                        <th style="width: 15%;">SUBJECT</th>
+                        <th style="width: 25%;">DETAILS OF SESSION</th>
+                        <th style="width: 20%;">RESOURCE USED</th>
+                        <th style="width: 20%;">H.W</th>
+                        <th style="width: 13%;">TEACHER NAME</th>
+                    </tr>
+                </thead>
+                <tbody id="outTableBody">
+                    <!-- Dynamic Preview Rows -->
+                </tbody>
+            </table>
+
+            <!-- Summary -->
+            <div class="summary-section">
+                <div class="summary-row"><span class="summary-label">TOTAL STRENGTH-</span><span id="outTotal" class="summary-val">28</span></div>
+                <div class="summary-row"><span class="summary-label">TOTAL PRESENT-</span><span id="outPresent" class="summary-val">23</span></div>
+                <div class="summary-row"><span class="summary-label">TOTAL ABSENT-</span><span id="outAbsent" class="summary-val">05</span></div>
+                <div class="summary-row"><span class="summary-label">MAJOR CONCERN-</span><span id="outConcern" class="summary-val">NO</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample initial data matching image
+    const initialData = [
+        { subject: "Club", details: "-", resource: "-", hw: "-", teacher: "Ms. Nandini" },
+        { subject: "Maths Lab", details: "Factors", resource: "Marbles, Geometric Board", hw: "Let us try 5.2", teacher: "Mr. Sourav" },
+        { subject: "English Lit", details: "Ch-5 Questions & Answer", resource: "White Board", hw: "Do page no. 80, 81, 82 and 83 in book", teacher: "Ms. Supriya" },
+        { subject: "हिन्दी", details: "पाठ 6 का व्याख्या करवाया गया है।", resource: "पुस्तक", hw: "पाठ-6 का केयर करे", teacher: "Ms. Anshu" },
+        { subject: "Sci CBT", details: "The Worlds of Animals", resource: "Book, NLP", hw: "Make a diagram of food chain", teacher: "Mr. Prashant" },
+        { subject: "Music", details: "Piano lesson", resource: "Piano", hw: "-", teacher: "Mr. Aman" },
+        { subject: "SST", details: "Ch-6 Started", resource: "Book, Video, NLP", hw: "Write down the glossary in N.B", teacher: "Ms. Akansha" },
+        { subject: "-", details: "-", resource: "-", hw: "-", teacher: "-" }
+    ];
+
+    // Build form inputs
+    const tbodyInput = document.getElementById("tableInputs");
+    initialData.forEach((row, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td style="text-align:center;"><b>${i+1}</b></td>
+            <td><input type="text" id="sub_${i}" value="${row.subject}" oninput="updatePreview()"></td>
+            <td><input type="text" id="det_${i}" value="${row.details}" oninput="updatePreview()"></td>
+            <td><input type="text" id="res_${i}" value="${row.resource}" oninput="updatePreview()"></td>
+            <td><input type="text" id="hw_${i}" value="${row.hw}" oninput="updatePreview()"></td>
+            <td><input type="text" id="tchr_${i}" value="${row.teacher}" oninput="updatePreview()"></td>
+        `;
+        tbodyInput.appendChild(tr);
+    });
+
+    function updatePreview() {
+        document.getElementById('outGrade').innerText = document.getElementById('inpGrade').value;
+        document.getElementById('outDate').innerText = document.getElementById('inpDate').value;
+        document.getElementById('outDay').innerText = document.getElementById('inpDay').value;
+        document.getElementById('outTeacher').innerText = document.getElementById('inpTeacher').value;
+
+        document.getElementById('outTotal').innerText = document.getElementById('inpTotal').value;
+        document.getElementById('outPresent').innerText = document.getElementById('inpPresent').value;
+        
+        let abs = document.getElementById('inpAbsent').value;
+        if(abs.length === 1 && parseInt(abs) < 10) abs = "0" + abs;
+        document.getElementById('outAbsent').innerText = abs;
+
+        document.getElementById('outConcern').innerText = document.getElementById('inpConcern').value;
+
+        // Build Table
+        const outTbody = document.getElementById('outTableBody');
+        outTbody.innerHTML = '';
+
+        for(let i=0; i<8; i++) {
+            const sub = document.getElementById(`sub_${i}`).value || '-';
+            const det = document.getElementById(`det_${i}`).value || '-';
+            const res = document.getElementById(`res_${i}`).value || '-';
+            const hw = document.getElementById(`hw_${i}`).value || '-';
+            const tchr = document.getElementById(`tchr_${i}`).value || '-';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${i+1}</td>
+                <td>${sub}</td>
+                <td class="left-align">${det}</td>
+                <td>${res}</td>
+                <td class="left-align">${hw}</td>
+                <td>${tchr}</td>
+            `;
+            outTbody.appendChild(tr);
+        }
+    }
+
+    function downloadAsJPG() {
+        const card = document.getElementById('logCard');
+        html2canvas(card, {
+            scale: 2,
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            const dateStr = document.getElementById('inpDate').value.replace(/\//g, '-');
+            const gradeStr = document.getElementById('inpGrade').value.replace(/\s+/g, '_');
+            link.download = `Class_Log_${gradeStr}_${dateStr}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+        });
+    }
+
+    // Initial load
+    updatePreview();
+</script>
+
+</body>
+</html>
